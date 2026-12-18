@@ -5,6 +5,7 @@ const { testConnection } = require('./config/db');
 const healthRoutes = require('./routes/healthRoutes');
 const enquiryRoutes = require('./routes/enquiryRoutes');
 const adminRoutes = require('./routes/adminRoutes');
+const predictionRoutes = require('./routes/rashiPredictionRoutes');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -21,6 +22,7 @@ app.use(express.json());
 app.use('/api', healthRoutes);
 app.use('/api/enquiries', enquiryRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/predictions', predictionRoutes);
 
 app.use((err, req, res, next) => {
   if (err && err.type === 'entity.parse.failed') {

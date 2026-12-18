@@ -6,6 +6,7 @@ const NAV_LINKS = [
   { label: 'Home', sectionId: 'hero' },
   { label: 'About', sectionId: 'about' },
   { label: 'Services', sectionId: 'services' },
+  { label: '2027 Rashifal', sectionId: 'rashifal' },
   { label: 'FAQs', sectionId: 'faqs' },
   { label: 'Contact', sectionId: 'enquiry' },
 ];

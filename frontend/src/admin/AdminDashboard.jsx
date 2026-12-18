@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getStoredAdmin, logoutAdmin } from '../services/adminService';
 import { deleteEnquiry, fetchEnquiries, updateEnquiry } from '../services/enquiryService';
+import AdminPredictionsPanel from './AdminPredictionsPanel';
 import goldRuleEnquiry from '../assets/figma/gold-rule-enquiry.svg';
 
 const STATUS_OPTIONS = ['New', 'Contacted', 'In Progress', 'Completed', 'Cancelled'];
@@ -25,6 +26,7 @@ function AdminDashboard() {
   const navigate = useNavigate();
   const admin = getStoredAdmin();
 
+  const [activeTab, setActiveTab] = useState('enquiries');
   const [enquiries, setEnquiries] = useState([]);
   const [pagination, setPagination] = useState({ total: 0, page: 1, limit: 10, totalPages: 1 });
   const [statusFilter, setStatusFilter] = useState('');
@@ -188,6 +190,34 @@ function AdminDashboard() {
         </div>
       </div>
 
+      <div className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          onClick={() => setActiveTab('enquiries')}
+          className={`cursor-pointer rounded-[3px] border px-4 py-2 text-[13px] font-semibold transition-colors ${
+            activeTab === 'enquiries'
+              ? 'border-[#5a0b1d] bg-[#5a0b1d] text-white'
+              : 'border-[#ded0c2] bg-[#fffdf8] text-[#251418] hover:bg-[#f4ebe2]'
+          }`}
+        >
+          Consultation Enquiries ({pagination.total})
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('predictions')}
+          className={`cursor-pointer rounded-[3px] border px-4 py-2 text-[13px] font-semibold transition-colors ${
+            activeTab === 'predictions'
+              ? 'border-[#5a0b1d] bg-[#5a0b1d] text-white'
+              : 'border-[#ded0c2] bg-[#fffdf8] text-[#251418] hover:bg-[#f4ebe2]'
+          }`}
+        >
+          2027 Rashi Predictions
+        </button>
+      </div>
+
+      {activeTab === 'predictions' ? (
+        <AdminPredictionsPanel onUnauthorized={handleAuthRedirect} />
+      ) : (
       <div className="rounded-[5px] border border-[#e6d7c8] bg-[#fffdf8] p-6 shadow-sm">
         <form onSubmit={handleSearchSubmit} className="flex flex-wrap items-end gap-3">
           <div className="min-w-[220px] flex-1">
@@ -479,6 +509,7 @@ function AdminDashboard() {
           </div>
         )}
       </div>
+      )}
     </section>
   );
 }

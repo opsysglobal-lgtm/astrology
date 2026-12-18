@@ -68,7 +68,28 @@ async function initializeDatabase() {
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
     `);
 
-    console.log(`Database "${DB_NAME}" and tables ("admins", "enquiries") verified successfully.`);
+    await connection.query(`
+      CREATE TABLE IF NOT EXISTS rashi_predictions (
+        id INT NOT NULL AUTO_INCREMENT,
+        year INT NOT NULL DEFAULT 2027,
+        rashi_key VARCHAR(30) NOT NULL,
+        education_en TEXT NULL,
+        education_hi TEXT NULL,
+        health_en TEXT NULL,
+        health_hi TEXT NULL,
+        business_en TEXT NULL,
+        business_hi TEXT NULL,
+        job_en TEXT NULL,
+        job_hi TEXT NULL,
+        updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+        PRIMARY KEY (id),
+        UNIQUE KEY uq_rashi_year (year, rashi_key)
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    `);
+
+    console.log(
+      `Database "${DB_NAME}" and tables ("admins", "enquiries", "rashi_predictions") verified successfully.`
+    );
   } finally {
     if (connection) {
       await connection.end();

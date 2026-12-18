@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import EnquirySection from '../components/EnquirySection';
+import RashifalSection from '../components/RashifalSection';
 import celestialField from '../assets/figma/celestial-field.svg';
 import panditPortrait from '../assets/figma/pandit-portrait.png';
 import portraitKeyline from '../assets/figma/portrait-keyline.svg';
@@ -390,6 +391,9 @@ function Home() {
           </div>
         </div>
       </section>
+
+      {/* 2027 Rashifal Section */}
+      <RashifalSection />
 
       {/* Consultation Enquiry Section */}
       <EnquirySection />
