@@ -5,6 +5,7 @@ import jyotirVedaEmblem from '../assets/figma/jyotir-veda-emblem.svg';
 const NAV_LINKS = [
   { label: 'Home', sectionId: 'hero' },
   { label: 'About', sectionId: 'about' },
+  { label: 'Birth Chart', sectionId: 'birth-chart' },
   { label: 'Services', sectionId: 'services' },
   { label: 'FAQs', sectionId: 'faqs' },
   { label: '2027 Rashifal', sectionId: 'rashifal' },

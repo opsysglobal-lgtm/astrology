@@ -2,7 +2,9 @@ import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getStoredAdmin, logoutAdmin } from '../services/adminService';
 import { deleteEnquiry, fetchEnquiries, updateEnquiry } from '../services/enquiryService';
+import { fetchAdminBirthChartByEnquiry } from '../services/birthChartService';
 import AdminPredictionsPanel from './AdminPredictionsPanel';
+import KundliReportView from '../components/KundliReportView';
 import goldRuleEnquiry from '../assets/figma/gold-rule-enquiry.svg';
 
 const STATUS_OPTIONS = ['New', 'Contacted', 'In Progress', 'Completed', 'Cancelled'];
@@ -45,6 +47,9 @@ function AdminDashboard() {
 
   const [confirmDeleteId, setConfirmDeleteId] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
+
+  const [selectedReport, setSelectedReport] = useState(null);
+  const [loadingReportId, setLoadingReportId] = useState(null);
 
   const handleAuthRedirect = useCallback(
     (err) => {
@@ -153,6 +158,21 @@ function AdminDashboard() {
       }
     } finally {
       setDeletingId(null);
+    }
+  }
+
+  async function handleViewBirthChart(enquiryId) {
+    setLoadingReportId(enquiryId);
+    setError('');
+    try {
+      const report = await fetchAdminBirthChartByEnquiry(enquiryId);
+      setSelectedReport(report);
+    } catch (err) {
+      if (!handleAuthRedirect(err)) {
+        setError(err.response?.data?.message || 'Unable to load birth chart for this enquiry.');
+      }
+    } finally {
+      setLoadingReportId(null);
     }
   }
 
@@ -347,6 +367,17 @@ function AdminDashboard() {
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2">
+                      {Boolean(enquiry.has_birth_chart) && (
+                        <button
+                          type="button"
+                          disabled={loadingReportId === enquiry.id}
+                          onClick={() => handleViewBirthChart(enquiry.id)}
+                          className="cursor-pointer rounded-[3px] border border-[#c6a15b] bg-[#c6a15b] px-3 py-1.5 text-[12px] font-semibold text-[#101010] hover:bg-[#d4b06b] disabled:opacity-60"
+                        >
+                          {loadingReportId === enquiry.id ? 'Loading...' : 'View Birth Chart'}
+                        </button>
+                      )}
+
                       {!isEditing && (
                         <button
                           type="button"
@@ -509,6 +540,37 @@ function AdminDashboard() {
           </div>
         )}
       </div>
+      )}
+
+      {selectedReport && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/65 p-4 sm:p-8"
+        >
+          <div className="w-full max-w-5xl overflow-hidden rounded-[6px] border border-[#c6a15b] bg-[#fffaf3] shadow-2xl">
+            <div className="flex items-center justify-between border-b border-[#37242a] bg-[#210c13] px-6 py-4 text-[#fffaf3]">
+              <div>
+                <h2 className="font-serif-display text-[28px] font-medium leading-tight">
+                  Birth Chart Report — {selectedReport.full_name}
+                </h2>
+                <p className="text-[12px] text-[#e5d3cd]">
+                  Generated on {formatDateTime(selectedReport.created_at)}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedReport(null)}
+                className="cursor-pointer rounded-[3px] border border-[#775259] px-3 py-1.5 text-[12px] font-semibold text-[#fffaf3] hover:border-[#c6a15b] hover:text-[#c6a15b]"
+              >
+                Close ✕
+              </button>
+            </div>
+            <div className="max-h-[80vh] overflow-y-auto p-6">
+              <KundliReportView report={selectedReport} showConsultCta={false} />
+            </div>
+          </div>
+        </div>
       )}
     </section>
   );

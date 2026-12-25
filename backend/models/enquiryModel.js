@@ -76,10 +76,16 @@ async function findAllEnquiries({ status, search, page = 1, limit = 20 } = {}) {
   );
 
   const [rows] = await pool.query(
-    `SELECT ${ENQUIRY_COLUMNS}
-     FROM enquiries
+    `SELECT e.id, e.name, e.email, e.mobile,
+            DATE_FORMAT(e.dob, '%Y-%m-%d') AS dob,
+            TIME_FORMAT(e.birth_time, '%H:%i:%s') AS birth_time,
+            e.birth_place, e.consultation_type, e.message, e.status, e.admin_notes,
+            e.created_at, e.updated_at,
+            IF(r.id IS NOT NULL, 1, 0) AS has_birth_chart
+     FROM enquiries e
+     LEFT JOIN birth_chart_reports r ON r.enquiry_id = e.id
      ${whereClause}
-     ORDER BY created_at DESC, id DESC
+     ORDER BY e.created_at DESC, e.id DESC
      LIMIT ? OFFSET ?`,
     [...params, safeLimit, offset]
   );

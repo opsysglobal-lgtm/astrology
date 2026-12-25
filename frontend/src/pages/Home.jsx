@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import EnquirySection from '../components/EnquirySection';
 import RashifalSection from '../components/RashifalSection';
+import BirthChartSection from '../components/BirthChartSection';
 import celestialField from '../assets/figma/celestial-field.svg';
 import panditPortrait from '../assets/figma/pandit-portrait.png';
 import portraitKeyline from '../assets/figma/portrait-keyline.svg';
@@ -288,6 +289,9 @@ function Home() {
           </div>
         </div>
       </section>
+
+      {/* Instant Birth Chart Section (right after About) */}
+      <BirthChartSection />
 
       {/* Services Section */}
       <section id="services" className="bg-[#f4ebe2]">

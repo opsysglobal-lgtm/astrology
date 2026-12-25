@@ -87,8 +87,32 @@ async function initializeDatabase() {
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
     `);
 
+    await connection.query(`
+      CREATE TABLE IF NOT EXISTS birth_chart_reports (
+        id INT NOT NULL AUTO_INCREMENT,
+        report_token VARCHAR(64) NOT NULL,
+        enquiry_id INT NOT NULL,
+        birth_date DATE NOT NULL,
+        birth_time TIME NOT NULL,
+        birth_place VARCHAR(200) NOT NULL,
+        city VARCHAR(100) NULL,
+        state VARCHAR(100) NULL,
+        country VARCHAR(100) NULL,
+        latitude DECIMAL(10, 6) NOT NULL,
+        longitude DECIMAL(10, 6) NOT NULL,
+        timezone VARCHAR(100) NOT NULL,
+        utc_offset VARCHAR(10) NOT NULL,
+        api_response JSON NOT NULL,
+        created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        PRIMARY KEY (id),
+        UNIQUE KEY uq_report_token (report_token),
+        UNIQUE KEY uq_report_enquiry (enquiry_id),
+        CONSTRAINT fk_report_enquiry FOREIGN KEY (enquiry_id) REFERENCES enquiries(id) ON DELETE CASCADE
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    `);
+
     console.log(
-      `Database "${DB_NAME}" and tables ("admins", "enquiries", "rashi_predictions") verified successfully.`
+      `Database "${DB_NAME}" and tables ("admins", "enquiries", "rashi_predictions", "birth_chart_reports") verified successfully.`
     );
   } finally {
     if (connection) {

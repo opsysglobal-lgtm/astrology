@@ -6,6 +6,7 @@ const healthRoutes = require('./routes/healthRoutes');
 const enquiryRoutes = require('./routes/enquiryRoutes');
 const adminRoutes = require('./routes/adminRoutes');
 const predictionRoutes = require('./routes/rashiPredictionRoutes');
+const birthChartRoutes = require('./routes/birthChartRoutes');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -23,6 +24,7 @@ app.use('/api', healthRoutes);
 app.use('/api/enquiries', enquiryRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/predictions', predictionRoutes);
+app.use('/api/birth-chart', birthChartRoutes);
 
 app.use((err, req, res, next) => {
   if (err && err.type === 'entity.parse.failed') {
