@@ -1,70 +1,121 @@
 const tzlookup = require('tz-lookup');
 
 /**
- * Searches cities/places via OpenStreetMap Nominatim and resolves IANA timezone.
+ * Searches cities/places via Photon (prefix-friendly OSM autocomplete) with Nominatim fallback,
+ * prioritizing locations in India.
  * @param {string} query
  */
 async function searchLocations(query) {
-  const url = `https://nominatim.openstreetmap.org/search?${new URLSearchParams({
-    q: query,
-    format: 'json',
-    addressdetails: '1',
-    limit: '6',
-  }).toString()}`;
+  let items = [];
 
-  const response = await fetch(url, {
-    headers: {
-      'User-Agent': 'JyotirVedaAstrology/1.0 (https://astrology-coral-psi.vercel.app)',
-      Accept: 'application/json',
-    },
-    signal: AbortSignal.timeout(10000),
-  });
+  try {
+    const photonUrl = `https://photon.komoot.io/api/?${new URLSearchParams({
+      q: query,
+      limit: '10',
+      lang: 'en',
+    }).toString()}`;
 
-  if (!response.ok) {
-    throw new Error(`Location lookup failed with status ${response.status}`);
+    const photonRes = await fetch(photonUrl, {
+      headers: {
+        'User-Agent': 'JyotirVedaAstrology/1.0 (https://astrology-coral-psi.vercel.app)',
+        Accept: 'application/json',
+      },
+      signal: AbortSignal.timeout(8000),
+    });
+
+    if (photonRes.ok) {
+      const data = await photonRes.json();
+      if (Array.isArray(data?.features) && data.features.length > 0) {
+        items = data.features.map((f) => {
+          const [lon, lat] = f.geometry?.coordinates || [0, 0];
+          const p = f.properties || {};
+          const city = p.city || p.town || p.village || p.county || p.name || '';
+          const state = p.state || '';
+          const country = p.country || '';
+          const isIndia =
+            p.countrycode?.toLowerCase() === 'in' || country.toLowerCase() === 'india';
+
+          return {
+            display_name: [p.name, state, country].filter(Boolean).join(', '),
+            city,
+            state,
+            country,
+            latitude: Number(Number(lat).toFixed(6)),
+            longitude: Number(Number(lon).toFixed(6)),
+            isIndia,
+          };
+        });
+      }
+    }
+  } catch {
+    // Fall back to Nominatim below
   }
 
-  const items = await response.json();
-  if (!Array.isArray(items)) return [];
+  if (items.length === 0) {
+    const nomUrl = `https://nominatim.openstreetmap.org/search?${new URLSearchParams({
+      q: query,
+      format: 'json',
+      addressdetails: '1',
+      limit: '8',
+    }).toString()}`;
+
+    const nomRes = await fetch(nomUrl, {
+      headers: {
+        'User-Agent': 'JyotirVedaAstrology/1.0 (https://astrology-coral-psi.vercel.app)',
+        Accept: 'application/json',
+      },
+      signal: AbortSignal.timeout(10000),
+    });
+
+    if (!nomRes.ok) {
+      throw new Error(`Location lookup failed with status ${nomRes.status}`);
+    }
+
+    const nomItems = await nomRes.json();
+    if (Array.isArray(nomItems)) {
+      items = nomItems.map((item) => {
+        const addr = item.address || {};
+        const city =
+          addr.city ||
+          addr.town ||
+          addr.village ||
+          addr.municipality ||
+          addr.county ||
+          item.name ||
+          '';
+        const state = addr.state || addr.region || '';
+        const country = addr.country || '';
+        const isIndia =
+          addr.country_code?.toLowerCase() === 'in' || country.toLowerCase() === 'india';
+
+        return {
+          display_name: item.display_name,
+          city,
+          state,
+          country,
+          latitude: Number(Number(item.lat).toFixed(6)),
+          longitude: Number(Number(item.lon).toFixed(6)),
+          isIndia,
+        };
+      });
+    }
+  }
 
   return items
-    .map((item) => {
-      const lat = Number(item.lat);
-      const lon = Number(item.lon);
-      const addr = item.address || {};
-      const city =
-        addr.city ||
-        addr.town ||
-        addr.village ||
-        addr.municipality ||
-        addr.county ||
-        item.name ||
-        '';
-      const state = addr.state || addr.region || '';
-      const country = addr.country || '';
-      const isIndia =
-        addr.country_code?.toLowerCase() === 'in' || country.toLowerCase() === 'india';
-
+    .sort((a, b) => Number(b.isIndia) - Number(a.isIndia))
+    .slice(0, 6)
+    .map(({ isIndia: _isIndia, ...loc }) => {
       let timezone = 'UTC';
       try {
-        timezone = tzlookup(lat, lon);
+        timezone = tzlookup(loc.latitude, loc.longitude);
       } catch {
         timezone = 'UTC';
       }
-
       return {
-        display_name: item.display_name,
-        city,
-        state,
-        country,
-        latitude: Number(lat.toFixed(6)),
-        longitude: Number(lon.toFixed(6)),
+        ...loc,
         timezone,
-        _isIndia: isIndia,
       };
-    })
-    .sort((a, b) => Number(b._isIndia) - Number(a._isIndia))
-    .map(({ _isIndia, ...loc }) => loc);
+    });
 }
 
 /**
