@@ -27,38 +27,44 @@ async function searchLocations(query) {
   const items = await response.json();
   if (!Array.isArray(items)) return [];
 
-  return items.map((item) => {
-    const lat = Number(item.lat);
-    const lon = Number(item.lon);
-    const addr = item.address || {};
-    const city =
-      addr.city ||
-      addr.town ||
-      addr.village ||
-      addr.municipality ||
-      addr.county ||
-      item.name ||
-      '';
-    const state = addr.state || addr.region || '';
-    const country = addr.country || '';
+  return items
+    .map((item) => {
+      const lat = Number(item.lat);
+      const lon = Number(item.lon);
+      const addr = item.address || {};
+      const city =
+        addr.city ||
+        addr.town ||
+        addr.village ||
+        addr.municipality ||
+        addr.county ||
+        item.name ||
+        '';
+      const state = addr.state || addr.region || '';
+      const country = addr.country || '';
+      const isIndia =
+        addr.country_code?.toLowerCase() === 'in' || country.toLowerCase() === 'india';
 
-    let timezone = 'UTC';
-    try {
-      timezone = tzlookup(lat, lon);
-    } catch {
-      timezone = 'UTC';
-    }
+      let timezone = 'UTC';
+      try {
+        timezone = tzlookup(lat, lon);
+      } catch {
+        timezone = 'UTC';
+      }
 
-    return {
-      display_name: item.display_name,
-      city,
-      state,
-      country,
-      latitude: Number(lat.toFixed(6)),
-      longitude: Number(lon.toFixed(6)),
-      timezone,
-    };
-  });
+      return {
+        display_name: item.display_name,
+        city,
+        state,
+        country,
+        latitude: Number(lat.toFixed(6)),
+        longitude: Number(lon.toFixed(6)),
+        timezone,
+        _isIndia: isIndia,
+      };
+    })
+    .sort((a, b) => Number(b._isIndia) - Number(a._isIndia))
+    .map(({ _isIndia, ...loc }) => loc);
 }
 
 /**
